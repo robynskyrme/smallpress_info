@@ -31,6 +31,8 @@ def generate_record_id(title,authindex,authfore):
 
 def get_data_from_id(id):
 
+    id = str(id)
+
     titleenc = id[:6]
     authenc = id[6:12]
     title = base28(titleenc).ljust(4,'_')
