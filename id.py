@@ -1,17 +1,26 @@
 import random
 
-                            # function to generate unique ID from title and author name
-                            # titles are stripped of spaces and of initial "The"
+                            # function to generate unique ID from title and author indexname and initial
+                            # six digits each
+                            # e.g. 'First Nettles' by Dom Hale encoded as HALD | FIRS
+                            #                                         = 139291 | 176736
+                            # name and initial strictly uppercase alpha only;
+                            # in title, @ is used for space (ascii 64 = 64 + 0)
+                            #           A-Z are themselves (ascii 64 + 1 through 64 + 26)
+                            #           [ is used for ANY non-alpha char including numerals (ascii 91 = 64 + 27)
 
 def generate_record_id(title,authindex,authfore):
     id = 0
 
-    title = striptitle_spaces_the(title)
+    title = prepare_text(title)
+    authindex = prepare_text(authindex)
 
     title = title[:4]
+    if not authfore:
+        authfore = '@'
     auth = authindex.upper()[:3] + authfore.upper()[0]
 
-    id = str(base27(title)).rjust(6,'0')+ str(base27(auth)).rjust(6,'0') + str(random.randint(0,99)).rjust(2,'0')
+    id = str(base28(title)).rjust(6,'0')+ str(base28(auth)).rjust(6,'0') + str(random.randint(1,99)).rjust(2,'0')
 
     return id
 
@@ -19,71 +28,88 @@ def generate_record_id(title,authindex,authfore):
                             # function returns tuple (authfore,authindex,title) in uppercase of decoded record ID
                             # authfore is 1 letter; authindex 3 letters, title 4 letters
 
-def get_title_auth_from_id(id):
+def get_data_from_id(id):
 
     titleenc = id[:6]
     authenc = id[6:12]
-    title = base27(titleenc)
-    auth = base27(authenc).ljust(4,' ')
+    title = base28(titleenc).ljust(4,'_')
+    auth = base28(authenc).ljust(4,'_')
     authindex = auth[:3]
     authfore = auth[3]
     return (authindex,authfore,title)
 
 
-def striptitle_spaces_the(title):
-    title = title.upper()
-    if title[:3] == "THE":
-        title = title[3:]
-    title = title.replace(' ','')
-    if len(title) < 4:
-        title = title.ljust(4,' ')
-    print(title)
-    return title
 
-                            # function takes in uppercase strings, or integers,  and encodes them
-                            # in and out of base 27 (" ", used for a blank character, is 0; 1-26 are A-Z)
-def base27(input):
-    input = str(input).replace(' ','')
-    blankchar = " "
+                            # function to 1) uppercase string;
+                            # 2) remove initial "The " if present;
+                            # 3) strip all whitespace;
+                            # 4) convert ANY non-alpha (including numerals) to '[';
+                            # 5) if resulting string is empty, convert to null-characters to '@';
+
+def prepare_text(input):
+    input = input.upper()
+    if input[:4] == 'THE ':
+        input = input[3:]
+    input = input.replace(' ','')
+
+    output = ''
+
+    for char in input:
+        if char.isalpha():
+            output += char
+        else:
+            output += '['
+
+
+    if len(output) < 4:
+        output = output.ljust(4,'@')
+    return output
+
+                            # function takes in strings, or integers, and encodes them
+                            # in and out of base 28 (1-26 are A-Z; '@' (0) is space; '[' (27) = non-alpha chars)
+def base28(input):
+    input = str(input)
 
     if input.isnumeric():
         input = int(input)
-        output = ""
+        output = ''
 
         while input:
-            char = input % 27
-            if char > 0:
-                output = chr(char+64) + output
-            else:
-                output = blankchar + output
-            input = (input - char) // 27
+            char = input % 28
+            output = chr(char+64) + output
+            input = (input - char) // 28
+
         return output
 
-    elif all(char.isalpha() or char.isspace() for char in input):
+    else:
         output = 0
         power = 0
 
         while input:
             number = 0
             char = input[-1]
-            if char is not blankchar:
-                number = ord(input[-1])-64
-            output += number * (27 ** power)
+            number = ord(input[-1]) - 64
+            output += number * (28 ** power)
             input = input[:-1]
             power += 1
         return output
 
-    else:
-        print(input)
-        return False
 
 
 
                             # tests below:
 
-id = generate_record_id("Shapeshifting","Skyrme","Robyn")
+editions = [('First Nettles','Hale','Dom'),
+            ('Shapeshifting','Skyrme','Robyn'),
+            ('Night Waters','Pratyushka',''),
+            ('The T(y)ranny','Rumfitt','Alison'),
+            ('A','Zukofsky','Louis'),
+            ('101','The Winter Olympics','')]
 
-print("ID:",id)
+for edition in editions:
+    id = generate_record_id(edition[0],edition[1],edition[2])
 
-indexing = get_title_auth_from_id(id)
-print(indexing)
+    print('ID:',id)
+
+    indexing = get_data_from_id(id)
+    print(indexing,'\n')
