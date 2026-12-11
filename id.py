@@ -1,13 +1,14 @@
 import random
 
                             # function to generate unique ID from title and author indexname and initial
-                            # six digits each
+                            # title (first 4 chars) = 6 digits; 3 chars of name + initial = 6 digits
                             # e.g. 'First Nettles' by Dom Hale encoded as HALD | FIRS
                             #                                         = 139291 | 176736
-                            # name and initial strictly uppercase alpha only;
-                            # in title, @ is used for space (ascii 64 = 64 + 0)
+                            # encoding used is base 28 with 0 and 27 = @, [
+                            #           @ is used for null (ascii 64 = 64 + 0)
                             #           A-Z are themselves (ascii 64 + 1 through 64 + 26)
                             #           [ is used for ANY non-alpha char including numerals (ascii 91 = 64 + 27)
+                            # (whitespace is stripped)
 
 def generate_record_id(title,authindex,authfore):
     id = 0
@@ -98,18 +99,18 @@ def base28(input):
 
 
                             # tests below:
-
-editions = [('First Nettles','Hale','Dom'),
-            ('Shapeshifting','Skyrme','Robyn'),
-            ('Night Waters','Pratyushka',''),
-            ('The T(y)ranny','Rumfitt','Alison'),
-            ('A','Zukofsky','Louis'),
-            ('101','The Winter Olympics','')]
-
-for edition in editions:
-    id = generate_record_id(edition[0],edition[1],edition[2])
-
-    print('ID:',id)
-
-    indexing = get_data_from_id(id)
-    print(indexing,'\n')
+#
+# editions = [('First Nettles','Hale','Dom'),
+#             ('Shapeshifting','Skyrme','Robyn'),
+#             ('Night Waters','Pratyushka',''),
+#             ('The T(y)ranny','Rumfitt','Alison'),
+#             ('A','Zukofsky','Louis'),
+#             ('101','The Winter Olympics','')]
+#
+# for edition in editions:
+#     id = generate_record_id(edition[0],edition[1],edition[2])
+#
+#     print('ID:',id)
+#
+#     indexing = get_data_from_id(id)
+#     print(indexing,'\n')
