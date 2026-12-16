@@ -1,19 +1,19 @@
 # C,R,D basics done -- 11.12.2026
 
 import xml.etree.ElementTree as ET
-import id
 import sqlite3
+import id
+import crewlink
 
 connection = sqlite3.connect('ocean.db')
 
 class Edition:
-    def __init__(self,edn_id,created,title,authindex,authfore,press,pp,width,height,format,isbn10,isbn13,year,month,day):
-        self.edn_id = edn_id
+    def __init__(self,e_id,created,title,authindex,authfore,pp,width,height,format,isbn10,isbn13,year,month,day,crew,cargo):
+        self.e_id = e_id
         self.created = created
         self.title = title
         self.authindex = authindex
         self.authfore = authfore
-        self.press = press
         self.pp = pp
         self.width = width
         self.height = height
@@ -23,40 +23,57 @@ class Edition:
         self.year = year
         self.month = month
         self.day = day
+        self.crew = crew
+        self.cargo = cargo
+
 
 
                             # function to create new edition record
 def create_record(edn):
-    edn.edn_id = id.generate_record_id(edn.title,edn.authindex,edn.authfore)
+    edn.e_id = id.generate_record_id(edn.title,edn.authindex,edn.authfore)
 
     cur = connection.cursor()
 
     cur.execute(
-        "INSERT INTO editions (edn_id,title,authindex,authfore,press,pp,width,height,format,isbn13,isbn10,year,month,day) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);",
-        (edn.edn_id,edn.title,edn.authindex,edn.authfore,edn.press,edn.pp,edn.width,edn.height,edn.format,edn.isbn10,edn.isbn13,edn.year,edn.month,edn.day)
+        "INSERT INTO editions (e_id,title,authindex,authfore,pp,width,height,format,isbn13,isbn10,year,month,day)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);",
+        (edn.e_id,edn.title,edn.authindex,edn.authfore,edn.pp,edn.width,edn.height,edn.format,
+         edn.isbn10,edn.isbn13,edn.year,edn.month,edn.day)
     )
+
 
     connection.commit()
 
 
-def read_record(edn_id):
+def read_record(e_id):
     cur = connection.cursor()
-    cur.execute(f"SELECT * FROM editions WHERE edn_id = {edn_id};")
+    cur.execute(
+        f"SELECT * FROM editions WHERE e_id = {e_id};"
+    )
 
     for row in cur:
         edn = Edition(*row)
 
     return edn
 
-def delete_record(edn_id):
+def delete_record(e_id):
     cur = connection.cursor()
 
     cur.execute(
-        "DELETE FROM editions WHERE edn_id = " + str(edn_id) + ";"
+        f"DELETE FROM editions WHERE e_id = {e_id};"
     )
 
     connection.commit()
 
+def count_crew_links(e_id):
+    cur = connection.cursor()
+
+    cur.execute(
+        f"SELECT * FROM crew WHERE aboard = {e_id};"
+    )
+
+    for row in cur:
+        print(row)
 
 
 
@@ -66,11 +83,16 @@ def delete_record(edn_id):
 
 if __name__ == "__main__":
 
-    # below is all testing
 
-#    edn = Edition(None,None,'Hares on the mountain','Cassels','Imogen','Tenement Press',94,140,214,'Perfect bound',None,9781917304160,2026,7,5)
-#    create_record(edn)
-#    delete_record(17690906718172)
-#    edn = read_record(17690906718161)
-#    print(edn.authfore,edn.authindex,"   ",edn.title)
-#    print(id.get_data_from_id(edn.edn_id))
+    # below is all testing
+    #
+    # crew={}
+    # cargo=[]
+    #
+    #edn = Edition(None,None,'Hares on the mountain','Cassels','Imogen',94,140,214,'Perfect bound',None,9781917304160,2026,7,5,crew,cargo)
+    #create_record(edn))
+
+    # print(edn.authfore,edn.authindex,"   ",edn.title)
+    # print(id.get_data_from_id(edn.e_id))
+
+    # crewlink.create_link(16718127690941,167181142,"AUTH")

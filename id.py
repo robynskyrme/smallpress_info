@@ -3,27 +3,34 @@ import random
                             # function to generate unique ID from title and author indexname and initial
                             # title (first 4 chars) = 6 digits; 3 chars of name + initial = 6 digits
                             # e.g. 'First Nettles' by Dom Hale encoded as HALD | FIRS
-                            #                                         = 139291 | 176736
+                            #                                         = 176740 | 139291
                             # encoding used is base 28 with 0 and 27 = @, [
-                            #           @ is used for null (ascii 64 = 64 + 0)
+                            #           @ is used for null, or any non-alpha character (ascii 64 = 64 + 0)
                             #           A-Z are themselves (ascii 64 + 1 through 64 + 26)
-                            #           [ is used for ANY non-alpha char including numerals (ascii 91 = 64 + 27)
                             # (whitespace is stripped)
 
 def generate_record_id(title,authindex,authfore):
     id = 0
 
     title = prepare_text(title)
-    authindex = prepare_text(authindex)
 
     title = title[:4]
+
+    auth = generate_name_id(authindex,authfore)
+
+    id = generate_name_id(authindex,authfore) + str(base28(title)).rjust(6,'0') + str(random.randint(1,99)).rjust(2,'0')
+
+    return id
+
+
+def generate_name_id(authindex,authfore):
+    authindex = prepare_text(authindex)
     if not authfore:
         authfore = '@'
     auth = authindex.upper()[:3] + authfore.upper()[0]
+    auth = str(base28(auth)).rjust(6,'0')
+    return auth
 
-    id = str(base28(title)).rjust(6,'0')+ str(base28(auth)).rjust(6,'0') + str(random.randint(1,99)).rjust(2,'0')
-
-    return id
 
 
                             # function returns tuple (authfore,authindex,title) in uppercase of decoded record ID
@@ -31,10 +38,13 @@ def generate_record_id(title,authindex,authfore):
 
 def get_data_from_id(id):
 
+    if len(str(id)) != 14:
+        return False
+
     id = str(id)
 
-    titleenc = id[:6]
-    authenc = id[6:12]
+    titleenc = id[6:12]
+    authenc = id[:6]
     title = base28(titleenc).ljust(4,'_')
     auth = base28(authenc).ljust(4,'_')
     authindex = auth[:3]
@@ -74,7 +84,7 @@ def base28(input):
     input = str(input)
 
     if input.isnumeric():
-        input = int(input)
+        input = int(input)-100000
         output = ''
 
         while input:
@@ -95,24 +105,33 @@ def base28(input):
             output += number * (28 ** power)
             input = input[:-1]
             power += 1
-        return output
+        return output + 100000
 
 
 
 
                             # tests below:
-#
+# #
 # editions = [('First Nettles','Hale','Dom'),
-#             ('Shapeshifting','Skyrme','Robyn'),
-#             ('Night Waters','Pratyushka',''),
-#             ('The T(y)ranny','Rumfitt','Alison'),
-#             ('A','Zukofsky','Louis'),
-#             ('101','The Winter Olympics','')]
-#
+#            ('Shapeshifting','Skyrme','Robyn'),
+#            ('Night Waters','Pratyushka',''),
+#            ('The T(y)ranny','Rumfitt','Alison'),
+#            ('A','Zukofsky','Louis'),
+#            ('101','The Winter Olympics','')]
+# #
 # for edition in editions:
-#     id = generate_record_id(edition[0],edition[1],edition[2])
+#      id = generate_record_id(edition[0],edition[1],edition[2])
+#      print('ID:',id)
+#      indexing = get_data_from_id(id)
+#      print(indexing,'\n')
+# #
+if __name__ == "__main__":
+    print(generate_name_id("Cassels","Imogen"))
 #
-#     print('ID:',id)
 #
-#     indexing = get_data_from_id(id)
-#     print(indexing,'\n')
+#      print(generate_name_id("YYY","Y"))
+#      print(generate_record_id("Hares on the mountain","Cassels","Imogen"))
+#      print(generate_record_id("First Nettles","Hale","Dom"))
+#
+#      print(get_data_from_id("06718117690958"))
+
