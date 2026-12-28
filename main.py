@@ -3,7 +3,6 @@
 import xml.etree.ElementTree as ET
 import sqlite3
 import id
-import crewlink
 
 connection = sqlite3.connect('ocean.db')
 
@@ -75,7 +74,18 @@ def count_crew_links(e_id):
     for row in cur:
         print(row)
 
+def create_crewlink(e_id,n_id,capacity):
+    cur = connection.cursor()
+    cur.execute(
+        f"SELECT * FROM crew WHERE aboard = {e_id} AND n_id = {n_id};"
+    )
 
+    cur.execute(
+        f"INSERT INTO crew (aboard,n_id,capacity) VALUES (?, ?, ?);",
+        (e_id,n_id,capacity)
+    )
+
+    connection.commit()
 
 # tree = ET.parse('HALDFIRS.xml')
 # root = tree.getroot()
