@@ -7,8 +7,8 @@ import id
 connection = sqlite3.connect('ocean.db')
 
 class Edition:
-    def __init__(self,e_id,created,title,authindex,authfore,pp,width,height,format,isbn10,isbn13,year,month,day,crew,cargo):
-        self.e_id = e_id
+    def __init__(self,edID,created,title,authindex,authfore,pp,width,height,format,isbn10,isbn13,year,month,day,crew,cargo):
+        self.edID = edID
         self.created = created
         self.title = title
         self.authindex = authindex
@@ -29,14 +29,14 @@ class Edition:
 
                             # function to create new edition record
 def create_record(edn):
-    edn.e_id = id.generate_record_id(edn.title,edn.authindex,edn.authfore)
+    edn.edID = id.generate_record_id(edn.title,edn.authindex,edn.authfore)
 
     cur = connection.cursor()
 
     cur.execute(
-        "INSERT INTO editions (e_id,title,authindex,authfore,pp,width,height,format,isbn13,isbn10,year,month,day)"
+        "INSERT INTO editions (edID,title,authindex,authfore,pp,width,height,format,isbn13,isbn10,year,month,day)"
         " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);",
-        (edn.e_id,edn.title,edn.authindex,edn.authfore,edn.pp,edn.width,edn.height,edn.format,
+        (edn.edID,edn.title,edn.authindex,edn.authfore,edn.pp,edn.width,edn.height,edn.format,
          edn.isbn10,edn.isbn13,edn.year,edn.month,edn.day)
     )
 
@@ -44,10 +44,10 @@ def create_record(edn):
     connection.commit()
 
 
-def read_record(e_id):
+def read_record(edID):
     cur = connection.cursor()
     cur.execute(
-        f"SELECT * FROM editions WHERE e_id = {e_id};"
+        f"SELECT * FROM editions WHERE edID = {edID};"
     )
 
     for row in cur:
@@ -55,34 +55,34 @@ def read_record(e_id):
 
     return edn
 
-def delete_record(e_id):
+def delete_record(edID):
     cur = connection.cursor()
 
     cur.execute(
-        f"DELETE FROM editions WHERE e_id = {e_id};"
+        f"DELETE FROM editions WHERE edID = {edID};"
     )
 
     connection.commit()
 
-def count_crew_links(e_id):
+def count_crew_links(edID):
     cur = connection.cursor()
 
     cur.execute(
-        f"SELECT * FROM crew WHERE aboard = {e_id};"
+        f"SELECT * FROM crew WHERE aboard = {edID};"
     )
 
     for row in cur:
         print(row)
 
-def create_crewlink(e_id,n_id,capacity):
+def create_crewlink(edID,n_id,capacity):
     cur = connection.cursor()
     cur.execute(
-        f"SELECT * FROM crew WHERE aboard = {e_id} AND n_id = {n_id};"
+        f"SELECT * FROM crew WHERE aboard = {edID} AND n_id = {n_id};"
     )
 
     cur.execute(
         f"INSERT INTO crew (aboard,n_id,capacity) VALUES (?, ?, ?);",
-        (e_id,n_id,capacity)
+        (edID,n_id,capacity)
     )
 
     connection.commit()
@@ -93,6 +93,11 @@ def create_crewlink(e_id,n_id,capacity):
 
 if __name__ == "__main__":
 
+    ed_test = {"title":"First Nettles","authindex":"Hale","weight":"222"}
+
+    query = "authindex"
+
+    print(ed_test[query])
 
     # below is all testing
     #
@@ -103,6 +108,6 @@ if __name__ == "__main__":
     #create_record(edn))
 
     # print(edn.authfore,edn.authindex,"   ",edn.title)
-    # print(id.get_data_from_id(edn.e_id))
+    # print(id.get_data_from_id(edn.edID))
 
     # crewlink.create_link(16718127690941,167181142,"AUTH")
